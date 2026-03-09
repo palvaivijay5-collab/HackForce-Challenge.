@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vijay AI Code Agent | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #f97316;
+            --secondary: #fbbf24;
+            --accent: #fef3c7;
+            --bg: #0c0a09;
+            --card: #1c1917;
+            --border: rgba(251, 146, 60, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: #f5f5f4;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        code,
+        pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+
+        .glass-nav {
+            background: rgba(12, 10, 9, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, #ea580c, #fb923c);
+            color: #0c0a09;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.2);
+        }
+
+        .btn-orange:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(234, 88, 12, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tag-critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .tag-high {
+            background: rgba(249, 115, 22, 0.15);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .tag-medium {
+            background: rgba(234, 179, 8, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .tag-low {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        /* Animations */
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, #1c1917 25%, #26211e 50%, #1c1917 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .tab-btn {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #fb923c;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: #fb923c;
+            border-radius: 10px;
+        }
+
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top: 3px solid #000;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Markdown Styling */
+        .prose h3 {
+            color: #fb923c !important;
+            font-weight: 900 !important;
+            margin-top: 2.5rem !important;
+            margin-bottom: 1.25rem !important;
+            font-size: 1.4rem !important;
+            background: linear-gradient(90deg, #fb923c 0%, transparent 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            border-left: 6px solid #fb923c;
+            padding-left: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .prose p {
+            color: #d6d3d1 !important;
+            line-height: 1.8 !important;
+            margin-bottom: 1.5rem !important;
+        }
+
+        .prose ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .prose li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .prose li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #fb923c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Welcome Loader -->
+    <div id="welcomeLoader"
+        class="fixed inset-0 z-[100] bg-stone-950 flex flex-col items-center justify-center transition-all duration-1000">
+        <div class="relative">
+            <div
+                class="w-32 h-32 bg-gradient-to-br from-orange-500 to-amber-400 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-orange-500/40 animate-bounce">
+                <svg class="w-16 h-16 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                </svg>
+            </div>
+            <div class="absolute -inset-4 bg-orange-500/20 blur-2xl rounded-full animate-pulse"></div>
+        </div>
+        <h2 class="mt-12 text-4xl font-black tracking-tighter text-white">Initializing <span
+                class="text-orange-500">Vijay Agent</span></h2>
+        <p class="mt-4 text-stone-500 font-bold uppercase tracking-[0.4em] text-xs">Authenticating Developer Identity...
+        </p>
+
+        <div class="mt-12 w-64 h-1 bg-stone-900 rounded-full overflow-hidden">
+            <div
+                class="h-full bg-gradient-to-r from-orange-600 to-amber-400 w-0 animate-[loading_3s_ease-in-out_forwards]">
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes loading {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('welcomeLoader');
+                loader.style.opacity = '0';
+                loader.style.pointerEvents = 'none';
+                setTimeout(() => loader.remove(), 1000);
+            }, 3000);
+        });
+    </script>
+    <!-- Navbar -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-[1400px] mx-auto px-8 h-24 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div
+                    class="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center shadow-xl shadow-orange-900/20">
+                    <svg class="w-7 h-7 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-2xl font-black tracking-tighter block leading-none">VIJAY <span
+                            class="text-orange-500">AI AGENT</span></span>
+                    <span class="text-[10px] uppercase tracking-[0.3em] font-bold text-stone-500">Professional Code
+                        Auditor</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-10">
+                <!-- <div class="hidden md:flex items-center gap-8">
+                    <a href="#"
+                        class="text-stone-400 hover:text-orange-400 transition-colors font-bold text-sm tracking-widest uppercase">Documentation</a>
+                    <a href="#"
+                        class="text-stone-400 hover:text-orange-400 transition-colors font-bold text-sm tracking-widest uppercase">Support</a>
+                </div> -->
+                <button onclick="window.location.href='login.html'"
+                    class="px-6 py-2.5 rounded-xl border border-stone-800 text-stone-400 hover:border-orange-500/50 hover:text-orange-400 transition-all font-bold text-xs uppercase tracking-widest">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-[1400px] w-full mx-auto px-8 pt-4 pb-8 overflow-hidden">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-10 h-full">
+            <!-- Left Side: Configuration & Input (7 cols) -->
+            <div class="xl:col-span-7 h-full overflow-y-auto custom-scrollbar pr-2">
+                <div class="space-y-8 pb-10">
+                    <!-- Config Card -->
+                    <div class="card p-8 bg-stone-900/40">
+                        <div class="flex flex-wrap items-center justify-between gap-6 mb-8">
+                            <div class="flex items-center gap-6">
+                                <div>
+                                    <label
+                                        class="block text-[10px] font-black text-stone-500 uppercase tracking-widest mb-3">Language</label>
+                                    <select id="language"
+                                        class="bg-stone-950 border border-stone-800 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:border-orange-500 transition-all w-40">
+                                        <option value="python">Python</option>
+                                        <option value="javascript">JavaScript</option>
+                                        <option value="typescript">TypeScript</option>
+                                        <option value="java">Java</option>
+                                        <option value="cpp">C++</option>
+                                        <option value="go">Golang</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label
+                                        class="block text-[10px] font-black text-stone-500 uppercase tracking-widest mb-3">Audit
+                                        Mode</label>
+                                    <select id="auditMode"
+                                        class="bg-stone-950 border border-stone-800 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:border-orange-500 transition-all w-40">
+                                        <option value="standard">Standard</option>
+                                        <option value="strict">Paranoid (Strict)</option>
+                                        <option value="educational">Educational</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <label
+                                    class="px-4 py-2 bg-stone-950 border border-stone-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all">
+                                    <input type="checkbox" name="focus" value="Security" class="hidden peer">
+                                    <span
+                                        class="text-xs font-bold text-stone-500 peer-checked:text-orange-400 select-none">🛡️
+                                        Security</span>
+                                </label>
+                                <label
+                                    class="px-4 py-2 bg-stone-950 border border-stone-800 rounded-xl cursor-pointer hover:border-orange-500/50 transition-all">
+                                    <input type="checkbox" name="focus" value="Performance" class="hidden peer">
+                                    <span
+                                        class="text-xs font-bold text-stone-500 peer-checked:text-orange-400 select-none">⚡
+                                        Performance</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="relative group">
+                            <div
+                                class="absolute -top-3 left-6 px-3 bg-stone-900 text-[10px] font-black text-orange-400 uppercase tracking-widest z-10">
+                                Source Code Input</div>
+                            <textarea id="codeInput"
+                                class="w-full h-[500px] bg-stone-950/80 border border-stone-800 rounded-[2rem] p-8 font-mono text-sm outline-none focus:border-orange-500 custom-scrollbar resize-none transition-all placeholder:text-stone-800"
+                                placeholder="// Paste your code here for deep synthesis audit..."></textarea>
+                        </div>
+
+                        <div class="mt-8 flex gap-6">
+                            <button id="reviewBtn" onclick="performReview()"
+                                class="btn-orange flex-[2] py-5 rounded-[1.5rem] font-black text-lg flex items-center justify-center gap-4 transition-all">
+                                <span id="reviewText">Run Deep Audit</span>
+                                <div id="reviewLoader" class="loading-spinner hidden"></div>
+                            </button>
+                            <button id="rewriteBtn" onclick="performRewrite()"
+                                class="bg-stone-800 hover:bg-stone-700 flex-1 py-5 rounded-[1.5rem] font-black text-lg flex items-center justify-center gap-4 transition-all text-orange-400 border border-orange-500/20">
+                                <span id="rewriteText">Rewrite & optimize</span>
+                                <div id="rewriteLoader"
+                                    class="loading-spinner hidden border-t-orange-400 border-rgba(0,0,0,0.1)"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Intelligence Outputs (5 cols) -->
+            <div class="xl:col-span-5 h-full overflow-y-auto custom-scrollbar pl-2">
+                <div class="space-y-8 pb-10">
+                    <!-- Tab Switching Panel -->
+                    <div class="card p-2 bg-stone-950 flex items-center gap-2 overflow-hidden">
+                        <button onclick="switchTab('review')" id="tabReview"
+                            class="tab-btn active flex-1 py-4 text-xs font-black uppercase tracking-widest transition-all rounded-2xl hover:bg-stone-900/50">Audit
+                            Insights</button>
+                        <button onclick="switchTab('rewrite')" id="tabRewrite"
+                            class="tab-btn flex-1 py-4 text-xs font-black uppercase tracking-widest text-stone-500 transition-all rounded-2xl hover:bg-stone-900/50">Synthesis
+                            Code</button>
+                        <button onclick="switchTab('how')" id="tabHow"
+                            class="tab-btn flex-1 py-4 text-xs font-black uppercase tracking-widest text-stone-500 transition-all rounded-2xl hover:bg-stone-900/50">Core
+                            Logic</button>
+                    </div>
+
+                    <!-- Display Section -->
+                    <div id="contentArea" class="min-h-[600px] relative">
+                        <!-- Review Panel -->
+                        <div id="reviewSection" class="space-y-6">
+                            <div id="reviewPlaceholder"
+                                class="card p-20 text-center text-stone-600 border-dashed border-stone-800 bg-transparent">
+                                <div
+                                    class="w-20 h-20 bg-stone-900 rounded-full flex items-center justify-center mx-auto mb-6 opacity-40">
+                                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">System Idle</h3>
+                                <p class="text-sm font-medium">Initialize audit to receive intelligence feeds</p>
+                            </div>
+                            <div id="reviewOutput"
+                                class="hidden space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                <!-- AI Content -->
+                            </div>
+                        </div>
+
+                        <!-- Rewrite Panel -->
+                        <div id="rewriteSection" class="hidden space-y-6 animate-in fade-in duration-500">
+                            <div id="rewriteOutput" class="space-y-6">
+                                <div class="card p-0 overflow-hidden bg-stone-950 border-emerald-500/20">
+                                    <div
+                                        class="px-8 py-4 bg-emerald-500/5 border-b border-emerald-500/10 flex justify-between items-center">
+                                        <span
+                                            class="text-[10px] font-black text-emerald-400 tracking-[0.2em] uppercase">Optimized
+                                            Artifact</span>
+                                        <button onclick="copyRewrittenCode()"
+                                            class="text-emerald-400 text-[10px] font-black uppercase tracking-widest hover:underline">Copy
+                                            System Output</button>
+                                    </div>
+                                    <div id="rewrittenCodeContent"
+                                        class="p-8 text-sm overflow-x-auto custom-scrollbar prose prose-invert prose-orange max-w-none">
+                                    </div>
+                                </div>
+
+                                <div class="card p-8 bg-stone-900/20 border-stone-800">
+                                    <h4 class="text-[10px] font-black text-orange-400 mb-4 uppercase tracking-[0.2em]">
+                                        Synthesis Rationale</h4>
+                                    <div id="rewriteExplanation"
+                                        class="text-stone-300 text-sm leading-relaxed prose prose-invert prose-sm max-w-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- How It Works Panel -->
+                        <div id="howSection" class="hidden animate-in fade-in duration-500">
+                            <div class="card p-10 space-y-8 bg-stone-900/40">
+                                <div class="space-y-4">
+                                    <h3 class="text-2xl font-black tracking-tight text-orange-400 lowercase">01. Parsing
+                                        Intelligence</h3>
+                                    <p class="text-stone-400 text-sm leading-relaxed">Vijay AI Agent ingests your raw
+                                        source
+                                        code and performs Abstract Syntax Tree (AST) analysis alongside semantic
+                                        tokenization to understand developer intent.</p>
+                                </div>
+                                <div class="space-y-4">
+                                    <h3 class="text-2xl font-black tracking-tight text-orange-400 lowercase">02. Threat
+                                        &
+                                        Performance Mapping</h3>
+                                    <p class="text-stone-400 text-sm leading-relaxed">Utilizing Llama 3.3 70B via Groq's
+                                        LPU
+                                        architecture, the agent cross-references your logic against known vulnerability
+                                        databases and O(n) performance pitfall patterns.</p>
+                                </div>
+                                <div class="space-y-4">
+                                    <h3 class="text-2xl font-black tracking-tight text-orange-400 lowercase">03.
+                                        Generative
+                                        Synthesis</h3>
+                                    <p class="text-stone-400 text-sm leading-relaxed">The system doesn't just find
+                                        errors;
+                                        it hallucinates-free generates mathematically sound, production-ready refactors
+                                        that
+                                        adhere to strict industry best practices.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Skeleton (Invisible by default, used via JS) -->
+    <template id="loadingTemplate">
+        <div class="space-y-6">
+            <div class="loading-shimmer h-8 w-1/3 rounded-lg"></div>
+            <div class="card p-8 space-y-4 loading-shimmer opacity-40">
+                <div class="h-4 w-full rounded"></div>
+                <div class="h-4 w-5/6 rounded"></div>
+                <div class="h-4 w-4/6 rounded"></div>
+            </div>
+            <div class="loading-shimmer h-8 w-1/4 rounded-lg"></div>
+            <div class="card p-8 space-y-4 loading-shimmer opacity-40">
+                <div class="h-4 w-full rounded"></div>
+                <div class="h-4 w-3/4 rounded"></div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        const API_BASE = "/api"; // Adjusted for production mount
+
+        function switchTab(tab) {
+            const sections = {
+                'review': document.getElementById('reviewSection'),
+                'rewrite': document.getElementById('rewriteSection'),
+                'how': document.getElementById('howSection')
+            };
+            const tabs = {
+                'review': document.getElementById('tabReview'),
+                'rewrite': document.getElementById('tabRewrite'),
+                'how': document.getElementById('tabHow')
+            };
+
+            Object.keys(sections).forEach(k => {
+                if (k === tab) {
+                    sections[k].classList.remove('hidden');
+                    tabs[k].classList.add('active');
+                    tabs[k].classList.remove('text-stone-500');
+                } else {
+                    sections[k].classList.add('hidden');
+                    tabs[k].classList.remove('active');
+                    tabs[k].classList.add('text-stone-500');
+                }
+            });
+        }
+
+        async function performReview() {
+            const code = document.getElementById('codeInput').value;
+            const language = document.getElementById('language').value;
+            const auditMode = document.getElementById('auditMode').value;
+            const focusAreas = Array.from(document.querySelectorAll('input[name="focus"]:checked')).map(cb => cb.value);
+
+            if (!code.trim()) return alert("System requires input bytes for audit.");
+
+            setLoading('review', true);
+            switchTab('review');
+
+            // Show skeleton loader
+            const output = document.getElementById('reviewOutput');
+            const placeholder = document.getElementById('reviewPlaceholder');
+            placeholder.classList.add('hidden');
+            output.classList.remove('hidden');
+            output.innerHTML = document.getElementById('loadingTemplate').innerHTML;
+
+            try {
+                const response = await fetch(`${API_BASE}/review`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, language, focus_areas: [...focusAreas, `Mode: ${auditMode}`] })
+                });
+
+                const data = await response.json();
+                displayReview(data.raw_review);
+            } catch (error) {
+                output.innerHTML = `<div class="card p-8 border-red-500/20 text-red-400 font-bold bg-red-500/5">System Communication Failure: ${error.message}</div>`;
+            } finally {
+                setLoading('review', false);
+            }
+        }
+
+        async function performRewrite() {
+            const code = document.getElementById('codeInput').value;
+            const language = document.getElementById('language').value;
+
+            if (!code.trim()) return alert("System requires input bytes for synthesis.");
+
+            setLoading('rewrite', true);
+            switchTab('rewrite');
+
+            const content = document.getElementById('rewrittenCodeContent');
+            const explanation = document.getElementById('rewriteExplanation');
+            content.innerHTML = `<div class="loading-shimmer h-64 w-full rounded-2xl opacity-20"></div>`;
+            explanation.innerHTML = `<div class="loading-shimmer h-32 w-full rounded-2xl opacity-20"></div>`;
+
+            try {
+                const response = await fetch(`${API_BASE}/rewrite`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, language })
+                });
+
+                const data = await response.json();
+                displayRewrite(data.rewritten_code);
+            } catch (error) {
+                explanation.innerHTML = `<div class="text-red-400 font-bold">Synthesis Failure: ${error.message}</div>`;
+            } finally {
+                setLoading('rewrite', false);
+            }
+        }
+
+        function displayReview(markdown) {
+            const output = document.getElementById('reviewOutput');
+
+            // Process markdown for custom component injection
+            const processed = markdown.replace(/### (Critical|High|Medium|Low)/g, (match, p1) => {
+                return `<div class="mt-8 mb-4 flex items-center gap-3">
+                            <span class="tag tag-${p1.toLowerCase()}">${p1}</span>
+                            <div class="h-px bg-stone-800 flex-1"></div>
+                        </div>`;
+            });
+
+            output.innerHTML = `<div class="prose prose-invert prose-orange max-w-none">${marked.parse(processed)}</div>`;
+
+            output.querySelectorAll('pre code').forEach((el) => {
+                hljs.highlightElement(el);
+            });
+        }
+
+        function displayRewrite(markdown) {
+            const content = document.getElementById('rewrittenCodeContent');
+            const explanation = document.getElementById('rewriteExplanation');
+
+            const codeMatch = markdown.match(/```(?:\w+)?\n([\s\S]*?)```/);
+            const codeContent = codeMatch ? codeMatch[1] : markdown;
+            const textContent = markdown.replace(/```[\s\S]*?```/g, '').trim();
+
+            content.innerHTML = `<pre><code class="language-javascript">${codeContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`;
+            explanation.innerHTML = marked.parse(textContent);
+
+            content.querySelectorAll('pre code').forEach((el) => {
+                hljs.highlightElement(el);
+            });
+        }
+
+        function setLoading(type, isLoading) {
+            const btn = document.getElementById(`${type}Btn`);
+            const text = document.getElementById(`${type}Text`);
+            const loader = document.getElementById(`${type}Loader`);
+
+            if (isLoading) {
+                btn.classList.add('opacity-80', 'cursor-not-allowed');
+                text.classList.add('opacity-0');
+                loader.classList.remove('hidden');
+            } else {
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                text.classList.remove('opacity-0');
+                loader.classList.add('hidden');
+            }
+        }
+
+        function copyRewrittenCode() {
+            const code = document.querySelector('#rewrittenCodeContent pre code')?.innerText;
+            if (code) {
+                navigator.clipboard.writeText(code);
+                const toast = document.createElement('div');
+                toast.className = "fixed bottom-10 right-10 bg-orange-500 text-stone-900 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest animate-in slide-in-from-right duration-300";
+                toast.innerText = "Artifact Copied to Clipboard";
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }
+        }
+    </script>
+</body>
+
+</html>

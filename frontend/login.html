@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vijay AI Code Agent | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top left, #1c1917, #0c0a09);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .glass {
+            background: rgba(44, 40, 35, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 146, 60, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fb923c, #fde68a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glow-button {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(135deg, #ea580c, #fbbf24);
+            border: none;
+            color: #1c1917;
+            font-weight: 700;
+        }
+
+        .glow-button:hover {
+            box-shadow: 0 0 40px rgba(251, 146, 60, 0.5);
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(120px);
+            opacity: 0.15;
+            border-radius: 50%;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(150px, 100px) scale(1.4);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="fixed inset-0 z-[-1] overflow-hidden">
+        <div class="blob bg-orange-600 w-[600px] h-[600px] -top-60 -left-60"></div>
+        <div class="blob bg-amber-200 w-[400px] h-[400px] -bottom-40 -right-40" style="animation-delay: -5s;"></div>
+    </div>
+
+    <div class="glass p-12 rounded-[3rem] w-full max-w-lg text-white border-t border-orange-500/30 relative z-10">
+        <div class="text-center mb-12">
+            <div
+                class="w-24 h-24 bg-gradient-to-br from-orange-500 to-amber-400 rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-orange-500/40 transform -rotate-6 hover:rotate-0 transition-all duration-700">
+                <svg class="w-12 h-12 text-stone-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-black mb-3 tracking-tighter">Vijay <span class="gradient-text">AI Agent</span></h1>
+            <p class="text-stone-400 font-semibold tracking-widest text-xs uppercase">Intelligent Code Synthesis</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-8">
+            <div class="relative">
+                <label class="block text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mb-3 ml-2">mail
+                    ID</label>
+                <input type="email" id="email" placeholder="vijayagent@gmail.com"
+                    class="w-full bg-stone-900/80 border border-stone-800 rounded-2xl px-6 py-5 outline-none focus:border-orange-500/50 focus:bg-stone-900 transition-all placeholder:text-stone-700 font-bold"
+                    required>
+            </div>
+            <div class="relative">
+                <label
+                    class="block text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mb-3 ml-2">Password
+                </label>
+                <input type="password" id="password" placeholder="••••••••"
+                    class="w-full bg-stone-900/80 border border-stone-800 rounded-2xl px-6 py-5 outline-none focus:border-orange-500/50 focus:bg-stone-900 transition-all placeholder:text-stone-700 font-bold"
+                    required>
+            </div>
+            <div id="loginError"
+                class="hidden text-red-500 text-[10px] font-bold uppercase tracking-widest text-center animate-pulse">
+                Invalid Credentials access Denied</div>
+            <button type="submit" class="glow-button w-full py-5 rounded-2xl text-xl shadow-2xl shadow-orange-950/40">
+                Login
+            </button>
+        </form>
+
+        <!-- Demo Credentials Section -->
+        <div class="mt-8 p-6 bg-stone-900/40 border border-stone-800 rounded-2xl">
+            <h4 class="text-[10px] font-black text-stone-500 uppercase tracking-widest mb-4">Demo Credentials</h4>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between group cursor-pointer"
+                    onclick="copyText('vijayagent@gmail.com')">
+                    <span class="text-xs font-bold text-stone-400">vijayagent@gmail.com</span>
+                    <span
+                        class="text-[8px] font-black text-orange-500 uppercase tracking-widest group-hover:underline">Copy</span>
+                </div>
+                <div class="flex items-center justify-between group cursor-pointer" onclick="copyText('Vijay@123')">
+                    <span class="text-xs font-bold text-stone-400">Vijay@123</span>
+                    <span
+                        class="text-[8px] font-black text-orange-500 uppercase tracking-widest group-hover:underline">Copy</span>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="mt-12 flex items-center justify-between text-[10px] uppercase tracking-widest font-black text-stone-600 border-t border-stone-800 pt-8">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-orange-500 rounded-full animate-ping"></span>
+                <span>Active</span>
+            </div>
+            <span>Vijay AI Agent</span>
+            <span>v1.0 beta</span>
+        </div>
+    </div>
+
+    <script>
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            const status = document.createElement('div');
+            status.className = "fixed top-10 right-10 bg-orange-500 text-stone-900 px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest animate-bounce";
+            status.innerText = "Text Copied";
+            document.body.appendChild(status);
+            setTimeout(() => status.remove(), 1500);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const error = document.getElementById('loginError');
+
+            if (email === 'vijayagent@gmail.com' && password === 'Vijay@123') {
+                window.location.href = 'index.html';
+            } else {
+                error.classList.remove('hidden');
+                setTimeout(() => error.classList.add('hidden'), 3000);
+            }
+        }
+    </script>
+</body>
+
+</html>
